@@ -26,7 +26,7 @@ const experience = [
     tech: ['Python', 'Pandas', 'Scikit-learn', 'AWS', 'GIS']
   },
   {
-    period: 'Nov 2018 → Mar 2020',
+    period: 'Nov 2017 → Mar 2020',
     company: 'Leonisa',
     role: 'Data Analyst',
     current: false,
