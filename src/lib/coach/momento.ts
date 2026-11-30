@@ -20,6 +20,22 @@ export const idDeMomento = (dia: string, momento: Momento): string => dia.replac
 
 const registrar = (donde: string, e: unknown) => console.error(`coach/momento: ${donde}: ${codigoDe(e)}`)
 
+/** Texto fijo (sin nada de las notas) para cuando a las 6:00 no se pueden leer. */
+export const AVISO_SIN_LECTURA = '⚠️ Hoy no pude leer tus notas, así que no hay mensajes del coach. Revisa los logs de Vercel.'
+
+/**
+ * Solo en el arranque (una vez al día): si la lectura falla, avisa con un texto
+ * fijo para que el silencio no pase por un día sin nada que decir.
+ */
+async function avisarSinLectura(momento: Momento): Promise<void> {
+  if (momento !== 'arranque') return
+  try {
+    await enviar(AVISO_SIN_LECTURA)
+  } catch (e) {
+    registrar('aviso-lectura', e)
+  }
+}
+
 /**
  * Corre un horario del coach (DI-102): decide, envía por Telegram y anota el
  * evento `enviado`. Falla cerrado: si algo previo al envío falla, no manda.
@@ -34,6 +50,7 @@ export async function correrMomento(momento: Momento, ahora: Date): Promise<Resu
     const rb = await obtenerBoveda()
     if (!rb.ok) {
       console.error('coach/momento: boveda')
+      await avisarSinLectura(momento)
       return { estado: 503, enviado: false }
     }
     const { texto } = await leerRegistroRemoto()
@@ -41,6 +58,7 @@ export async function correrMomento(momento: Momento, ahora: Date): Promise<Resu
     entrada = entradaCoach(rb.boveda, dia, texto)
   } catch (e) {
     registrar('lectura', e)
+    await avisarSinLectura(momento)
     return { estado: 503, enviado: false }
   }
 

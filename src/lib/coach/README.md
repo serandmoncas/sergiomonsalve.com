@@ -57,6 +57,11 @@ Este documento no contiene valores secretos.
 
 La URL usa `www.sergiomonsalve.com`: el dominio raíz responde 307; así se evita.
 
+Si a las 6:00 no se pueden leer las notas (GitHub caído, una nota de persona
+ilegible), el coach no manda nada ese día y envía un aviso fijo «⚠️ Hoy no pude
+leer tus notas…», sin nada de las notas. A las 13:30 y 20:00 calla. La causa queda
+en los logs de Vercel como `coach/momento: lectura: <código>`.
+
 ## Pausar
 
 Poner `COACH_ACTIVO=no` en Vercel y redesplegar. Los jobs siguen llamando, pero

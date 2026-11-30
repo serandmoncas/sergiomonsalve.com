@@ -63,11 +63,11 @@ function chat(): string {
   return id
 }
 
-export async function enviar(texto: string, teclado: Teclado): Promise<number> {
+export async function enviar(texto: string, teclado: Teclado = []): Promise<number> {
   const r = (await llamar('sendMessage', {
     chat_id: chat(),
     text: texto,
-    reply_markup: { inline_keyboard: teclado },
+    ...(teclado.length ? { reply_markup: { inline_keyboard: teclado } } : {}),
   })) as { message_id?: unknown } | null
   if (typeof r?.message_id !== 'number') throw new ErrorTelegram('respuesta')
   return r.message_id

@@ -29,7 +29,7 @@ vi.mock('@/lib/diaria/coach/decidir', async importOriginal => {
 
 import { bovedaDePrueba } from '@/lib/diario/__tests__/ayudantes'
 import { pausa } from '@/lib/coach/registro'
-import { idDeMomento, correrMomento } from '@/lib/coach/momento'
+import { AVISO_SIN_LECTURA, idDeMomento, correrMomento } from '@/lib/coach/momento'
 import { POST, maxDuration } from '../momento/[momento]/route'
 import * as modulo from '../momento/[momento]/route'
 
@@ -169,13 +169,33 @@ describe('ruta de los horarios del coach (DI-102)', () => {
 
   it('GitHub 500 al leer → 503 y 0 sendMessage', async () => {
     lectura = () => new Response('no', { status: 500 })
-    const r = await pedir('arranque')
+    const r = await pedir('bajon')
     expect(r.status).toBe(503)
     expect(deTelegram('sendMessage')).toHaveLength(0)
   })
   it('bóveda no disponible → 503 y 0 sendMessage', async () => {
     estado.falla = true
+    expect((await pedir('cierre')).status).toBe(503)
+    expect(deTelegram('sendMessage')).toHaveLength(0)
+  })
+  it('a las 6:00 sin poder leer → 503 y un solo aviso fijo, sin teclado ni PUT', async () => {
+    lectura = () => new Response('no', { status: 500 })
     expect((await pedir('arranque')).status).toBe(503)
+    const avisos = deTelegram('sendMessage')
+    expect(avisos).toHaveLength(1)
+    expect(avisos[0].cuerpo!.text).toBe(AVISO_SIN_LECTURA)
+    expect(avisos[0].cuerpo!.reply_markup).toBeUndefined()
+    expect(putsHechos()).toHaveLength(0)
+  })
+  it('si el aviso de las 6:00 también falla, sigue siendo 503', async () => {
+    estado.falla = true
+    telegram = () => new Response('no', { status: 500 })
+    expect((await pedir('arranque')).status).toBe(503)
+  })
+  it('COACH_ACTIVO=no y sin poder leer → no avisa', async () => {
+    process.env.COACH_ACTIVO = 'no'
+    estado.falla = true
+    expect((await pedir('arranque')).status).toBe(200)
     expect(deTelegram('sendMessage')).toHaveLength(0)
   })
   it('persona ilegible → 503 y 0 sendMessage (falla cerrado)', async () => {
@@ -184,7 +204,8 @@ describe('ruta de los horarios del coach (DI-102)', () => {
     const fs = new MemoriaFS(new Map([['000 Personas/Nora Vidal.md', new Uint8Array([0xff, 0xfe, 0xfd])]]), [])
     estado.boveda = await armarBoveda(fs, 'a1')
     expect((await pedir('arranque')).status).toBe(503)
-    expect(deTelegram('sendMessage')).toHaveLength(0)
+    // Solo el aviso fijo: ningún mensaje armado con las notas.
+    expect(deTelegram('sendMessage').map(l => l.cuerpo!.text)).toEqual([AVISO_SIN_LECTURA])
   })
   it('Telegram 500 → 502 y 0 PUT', async () => {
     telegram = () => new Response('no', { status: 500 })
