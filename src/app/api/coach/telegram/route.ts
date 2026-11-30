@@ -9,7 +9,7 @@ export const maxDuration = 60
 
 type Update = {
   message?: { chat?: { id?: number | string }; text?: string }
-  callback_query?: Toque & { message?: Toque['message'] & { chat?: { id?: number | string } } }
+  callback_query?: Toque & { from?: { id?: number | string } } & { message?: Toque['message'] & { chat?: { id?: number | string } } }
 }
 
 function autorizado(req: Request): boolean {
@@ -34,11 +34,9 @@ export async function POST(req: Request) {
     const u = (await req.json()) as Update
     const permitido = process.env.TELEGRAM_CHAT_ID
     const cq = u.callback_query
-    const chat = cq ? cq.message?.chat?.id : u.message?.chat?.id
-    // Un callback sin mensaje (muy viejo) no trae chat: se responde "ya no vale".
-    if (cq && !cq.message) {
-      await tocar(cq)
-    } else if (!permitido || chat === undefined || String(chat) !== permitido) {
+    // Un callback sin mensaje (muy viejo) no trae chat: se compara quién tocó.
+    const chat = cq ? (cq.message ? cq.message.chat?.id : cq.from?.id) : u.message?.chat?.id
+    if (!permitido || chat === undefined || String(chat) !== permitido) {
       return vacio()
     } else if (cq) {
       await tocar(cq)

@@ -39,12 +39,12 @@ const enviarUpdate = (update: unknown, secreto: string | null = SECRETO) =>
       body: JSON.stringify(update),
     }),
   )
-const toque = (data: string, chat = 42, conMensaje = true) => ({
+const toque = (data: string, chat = 42, conMensaje = true, desde = 42) => ({
   update_id: 1,
   callback_query: {
     id: 'cb1',
     data,
-    from: { id: 42 },
+    from: { id: desde },
     ...(conMensaje
       ? { message: { message_id: 9, chat: { id: chat }, text: TEXTO, reply_markup: { inline_keyboard: TECLADO } } }
       : {}),
@@ -149,6 +149,27 @@ describe('webhook del coach (DI-102)', () => {
     expect(deTelegram('answerCallbackQuery')[0].cuerpo!.text).toBe('ya no vale')
   })
 
+  it('callback sin message de otro usuario → 200 {} sin llamadas', async () => {
+    const r = await enviarUpdate(toque('h:20261201a:0', 42, false, 99))
+    expect(r.status).toBe(200)
+    expect(await r.json()).toEqual({})
+    expect(llamadas).toHaveLength(0)
+  })
+
+  it('toque simultáneo: 409 y el rival ya anotó → 1 PUT y ya estaba', async () => {
+    const rival = JSON.stringify({ tipo: 'toque', dia: '2026-12-01', id: '20261201a', clave: 'clave-regar', accion: 'hecho' }) + '\n'
+    puts = [
+      () => {
+        registro += rival
+        return new Response('{}', { status: 409 })
+      },
+    ]
+    await enviarUpdate(toque('h:20261201a:0'))
+    expect(putsHechos()).toHaveLength(1)
+    expect(deTelegram('editMessageText')).toHaveLength(0)
+    expect(deTelegram('answerCallbackQuery')[0].cuerpo!.text).toBe('ya estaba')
+  })
+
   it('PUT 409 ×3 → no se guardó, sin editar', async () => {
     puts = [0, 1, 2, 3].map(() => () => new Response('{}', { status: 409 }))
     const r = await enviarUpdate(toque('h:20261201a:0'))
@@ -175,6 +196,7 @@ describe('webhook del coach (DI-102)', () => {
     const r = await enviarUpdate(toque('h:20261201a:0'))
     expect(r.status).toBe(200)
     expect(putsHechos()).toHaveLength(1)
+    expect(deTelegram('answerCallbackQuery')).toHaveLength(1)
   })
 
   it('/start responde activo o apagado', async () => {
@@ -191,12 +213,15 @@ describe('webhook del coach (DI-102)', () => {
     expect(llamadas).toHaveLength(0)
   })
 
-  it('error inesperado de lectura → 200 y solo código en el log', async () => {
-    vi.stubGlobal('fetch', async () => {
-      throw new Error('detalle-secreto')
+  it('falla la lectura del registro → no se guardó, solo código en el log', async () => {
+    const orig = globalThis.fetch
+    vi.stubGlobal('fetch', async (u: string, init?: RequestInit) => {
+      if (!String(u).includes('api.telegram.org')) throw new Error('detalle-secreto')
+      return (orig as typeof fetch)(u, init)
     })
     const r = await enviarUpdate(toque('h:20261201a:0'))
     expect(r.status).toBe(200)
+    expect(deTelegram('answerCallbackQuery')[0].cuerpo!.text).toBe('no se guardó, toca otra vez')
     const log = JSON.stringify((console.error as ReturnType<typeof vi.fn>).mock.calls)
     expect(log).not.toContain('detalle-secreto')
   })

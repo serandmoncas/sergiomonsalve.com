@@ -82,12 +82,22 @@ describe('registro del coach en diaria-notas (DI-102)', () => {
 
   it('409 y luego 200: dos lecturas, dos PUT y resuelve', async () => {
     respuestas = [lectura('', 's1'), status(409), lectura('x\n', 's2'), ok]
-    await expect(anotar(EVENTO, MENSAJE)).resolves.toBeUndefined()
+    await expect(anotar(EVENTO, MENSAJE)).resolves.toBe('anotado')
     expect(llamadas.filter(l => l.method === 'GET')).toHaveLength(2)
     expect(puts()).toHaveLength(2)
     expect(puts()[1].cuerpo!.sha).toBe('s2')
   })
 
+  it('yaEsta verdadero en la relectura tras 409 → 1 PUT y ya-estaba', async () => {
+    respuestas = [lectura('', 's1'), status(409), lectura(LINEA, 's2')]
+    const r = await anotar(EVENTO, MENSAJE, es => es.some(e => e.tipo === 'enviado' && e.id === 'm1'))
+    expect(r).toBe('ya-estaba')
+    expect(puts()).toHaveLength(1)
+  })
+  it('anotar devuelve anotado cuando escribe', async () => {
+    respuestas = [lectura('', 's1'), ok]
+    expect(await anotar(EVENTO, MENSAJE, () => false)).toBe('anotado')
+  })
   it('409 tres veces lanza sin-turno', async () => {
     respuestas = [1, 2, 3].flatMap(() => [lectura('', 's1'), status(409)])
     await expect(anotar(EVENTO, MENSAJE)).rejects.toEqual(new ErrorGithub('sin-turno'))

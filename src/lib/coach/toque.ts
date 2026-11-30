@@ -1,5 +1,5 @@
 import 'server-only'
-import { leerDato, leerRegistro } from '@/lib/diaria'
+import { leerDato, leerRegistro, type Evento } from '@/lib/diaria'
 import { codigoDe } from './log'
 import { anotar, leerRegistroRemoto } from './registro'
 import { editar, responderToque } from './telegram'
@@ -21,19 +21,37 @@ const registrar = (donde: string, e: unknown) => console.error(`coach/toque: ${d
 /** Procesa un botón tocado: anota el toque una sola vez y marca el mensaje. */
 export async function tocar(cq: Toque): Promise<void> {
   const dato = typeof cq.data === 'string' ? leerDato(cq.data) : null
-  const eventos = dato && cq.message ? leerRegistro((await leerRegistroRemoto()).texto).eventos : []
+  let eventos: Evento[] = []
+  if (dato && cq.message) {
+    try {
+      eventos = leerRegistro((await leerRegistroRemoto()).texto).eventos
+    } catch (e) {
+      registrar('leer', e)
+      await responderToque(cq.id, 'no se guardó, toca otra vez')
+      return
+    }
+  }
   const enviado = dato ? eventos.find(e => e.tipo === 'enviado' && e.id === dato.id) : undefined
   if (!dato || !cq.message || enviado?.tipo !== 'enviado' || dato.i >= enviado.claves.length) {
     await responderToque(cq.id, 'ya no vale')
     return
   }
   const clave = enviado.claves[dato.i]
-  if (eventos.some(e => e.tipo === 'toque' && e.id === dato.id && e.clave === clave)) {
+  const yaToco = (es: Evento[]) => es.some(e => e.tipo === 'toque' && e.id === dato.id && e.clave === clave)
+  if (yaToco(eventos)) {
     await responderToque(cq.id, 'ya estaba')
     return
   }
   try {
-    await anotar({ tipo: 'toque', dia: enviado.dia, id: dato.id, clave, accion: dato.accion }, `coach: toque ${dato.accion}`)
+    const r = await anotar(
+      { tipo: 'toque', dia: enviado.dia, id: dato.id, clave, accion: dato.accion },
+      `coach: toque ${dato.accion}`,
+      yaToco,
+    )
+    if (r === 'ya-estaba') {
+      await responderToque(cq.id, 'ya estaba')
+      return
+    }
   } catch (e) {
     registrar('anotar', e)
     await responderToque(cq.id, 'no se guardó, toca otra vez')

@@ -1,5 +1,5 @@
 import 'server-only'
-import { lineaDeEvento, type Evento } from '@/lib/diaria'
+import { leerRegistro, lineaDeEvento, type Evento } from '@/lib/diaria'
 import { ErrorGithub, guardarArchivo, leerArchivo } from '../diario/github'
 
 /**
@@ -26,15 +26,21 @@ const esShaViejo = (e: unknown) => e instanceof ErrorGithub && (e.codigo === 'gi
  * Agrega `evento` al final del registro. Si el archivo cambió entretanto
  * (409/422) relee y repite hasta 3 veces; luego lanza `sin-turno`. Cualquier
  * otro error se propaga, también `guardado-incierto`: el commit pudo existir y
- * repetir duplicaría el evento.
+ * repetir duplicaría el evento. Tras cada lectura (también las relecturas)
+ * consulta `yaEsta`: si dice que sí, no escribe y devuelve `'ya-estaba'`.
  */
-export async function anotar(evento: Evento, mensaje: string): Promise<void> {
+export async function anotar(
+  evento: Evento,
+  mensaje: string,
+  yaEsta?: (eventos: Evento[]) => boolean,
+): Promise<'anotado' | 'ya-estaba'> {
   for (let i = 0; i < INTENTOS; i++) {
     const { texto, sha } = await leerRegistroRemoto()
+    if (yaEsta?.(leerRegistro(texto).eventos)) return 'ya-estaba'
     const previo = texto === '' || texto.endsWith('\n') ? texto : `${texto}\n`
     try {
       await guardarArchivo(RUTA_REGISTRO, previo + lineaDeEvento(evento), sha, mensaje)
-      return
+      return 'anotado'
     } catch (e) {
       if (!esShaViejo(e)) throw e
     }
