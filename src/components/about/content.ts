@@ -67,7 +67,7 @@ export const aboutContent = {
         chips: ['Python', 'Pandas', 'Scikit-learn', 'AWS', 'GIS'],
       },
       {
-        period: 'Nov 2018 → Mar 2020',
+        period: 'Nov 2017 → Mar 2020',
         current: false,
         role: 'Data Analyst',
         org: 'Leonisa',
@@ -197,7 +197,7 @@ export const aboutContent = {
         chips: ['Python', 'Pandas', 'Scikit-learn', 'AWS', 'GIS'],
       },
       {
-        period: 'Nov 2018 → Mar 2020',
+        period: 'Nov 2017 → Mar 2020',
         current: false,
         role: 'Data Analyst',
         org: 'Leonisa',

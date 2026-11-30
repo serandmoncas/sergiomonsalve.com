@@ -1,4 +1,4 @@
-// copiado de DiarIA@7b76fe16a8dd — no editar; actualizar con pnpm copiar-nucleo
+// copiado de DiarIA@685a2f9adc63 — no editar; actualizar con pnpm copiar-nucleo
 import { fechaDeNota, validarDia as validar } from "./fechas";
 import type { Indice } from "./indice";
 

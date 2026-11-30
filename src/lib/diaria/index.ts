@@ -1,4 +1,4 @@
-// copiado de DiarIA@7b76fe16a8dd — no editar; actualizar con pnpm copiar-nucleo
+// copiado de DiarIA@685a2f9adc63 — no editar; actualizar con pnpm copiar-nucleo
 export const NOMBRE = "DiarIA";
 
 export type { VaultFS } from "./vault-fs";
@@ -88,3 +88,26 @@ export {
   type Objetivo,
   type VistaObjetivo,
 } from "./tablero/objetivo";
+export type { Accion, Boton, Evento, Mensaje, Momento } from "./coach/tipos";
+export {
+  datoDeBoton,
+  leerDato,
+  leerRegistro,
+  lineaDeEvento,
+} from "./coach/registro";
+export { modoDeRitmo, puedeEnviar, TOPE } from "./coach/ritmo";
+export {
+  hechasDelRegistro,
+  movidas,
+  saltos,
+  UMBRAL_CONFRONTAR,
+} from "./coach/conteos";
+export { MAX_LARGO, textoSeguro } from "./coach/privacidad";
+export {
+  leerPlantillas,
+  PLANTILLAS_BASE,
+  rellenar,
+  type ClavePlantilla,
+  type Plantillas,
+} from "./coach/plantillas";
+export { decidir, MAX_ITEMS, type EntradaCoach } from "./coach/decidir";

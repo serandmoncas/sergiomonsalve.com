@@ -44,7 +44,7 @@ export function reiniciarBoveda() {
   enCurso = null
 }
 
-const leerTexto = (fs: MemoriaFS, ruta: string) => {
+export const leerTexto = (fs: MemoriaFS, ruta: string) => {
   const datos = fs.leer(ruta)
   if (!datos) return null
   try {
@@ -121,6 +121,18 @@ async function actualizar(): Promise<ResultadoBoveda> {
   }
   ultimoSha = ahora
   return { ok: true, boveda: actual }
+}
+
+/**
+ * Después de que esta instancia guardó un archivo (DI-087): si la bóveda en
+ * memoria estaba en el commit padre, la pone en el commit nuevo con el archivo
+ * cambiado, sin bajar nada. Si no, la próxima mirada al sha la pone al día.
+ */
+export async function anotarEscritura(ruta: string, bytes: Uint8Array, commit: string, padre: string): Promise<void> {
+  if (!actual || actual.sha !== padre) return
+  const fs = actual.fs.aplicar({ quitar: [], poner: new Map([[ruta, bytes]]), otros: [] })
+  actual = await armarBoveda(fs, commit)
+  ultimoSha = Date.now()
 }
 
 /**
