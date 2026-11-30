@@ -74,7 +74,8 @@ export async function correrMomento(momento: Momento, ahora: Date): Promise<Resu
   } catch (e) {
     registrar('anotar', e)
     try {
-      await editar(messageId, `${mensaje.texto}\n⚠️ no quedó registrado`, teclado)
+      // Sin teclado: sin registro del envío, un toque respondería «ya no vale».
+      await editar(messageId, `${mensaje.texto}\n⚠️ no quedó registrado`, [])
     } catch (e2) {
       registrar('aviso', e2)
     }

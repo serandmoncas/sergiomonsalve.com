@@ -49,6 +49,9 @@ function aliasesDe(t: string): string[] {
     if (resto !== '') return [sinComillas(resto)].filter((a) => a !== '')
     const salida: string[] = []
     for (let j = i + 1; j < lineas.length; j++) {
+      // Una línea en blanco o un comentario YAML no cierran la lista: los alias
+      // que siguen también cuentan (si se perdieran, se filtraría un nombre).
+      if (/^\s*(#.*)?$/.test(lineas[j]!)) continue
       const item = /^\s*-\s+(.*)$/.exec(lineas[j]!)
       if (!item) break
       salida.push(sinComillas(item[1]!))

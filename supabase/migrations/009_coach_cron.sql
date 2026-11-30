@@ -4,10 +4,12 @@
 -- 'coach_cron_secreto' (crearlo antes con vault.create_secret).
 -- Se puede correr dos veces: la función se reemplaza y cron.schedule con el
 -- mismo nombre reemplaza el job.
+-- Aplicar como el rol postgres (SQL editor). Si no puede crear las extensiones,
+-- activar pg_cron y pg_net desde el dashboard de Supabase (Database > Extensions).
 CREATE EXTENSION IF NOT EXISTS pg_cron;
 CREATE EXTENSION IF NOT EXISTS pg_net;
 
--- Host con www: el dominio raíz responde 307 y pg_net no sigue redirecciones en POST.
+-- Host con www, para evitar el 307 del dominio raíz.
 CREATE OR REPLACE FUNCTION public.coach_llamar(momento text)
 RETURNS void
 LANGUAGE plpgsql
@@ -25,6 +27,10 @@ BEGIN
   FROM vault.decrypted_secrets
   WHERE name = 'coach_cron_secreto'
   LIMIT 1;
+
+  -- El secreto guardado puede traer un salto de línea al final (pegado desde la
+  -- terminal): iría dentro de la cabecera y la ruta respondería 404 siempre.
+  secreto := btrim(secreto, E' \t\r\n');
 
   IF secreto IS NULL OR secreto = '' THEN
     RAISE EXCEPTION 'coach_llamar: falta el secreto coach_cron_secreto en el Vault';

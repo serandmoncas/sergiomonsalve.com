@@ -91,6 +91,12 @@ describe('personasDe: formas de los alias', () => {
     expect((await personasCon('Nora Vidal', '---\naliases: Nori Vidal\n---\n')).has('nori vidal')).toBe(true)
     expect((await personasCon('Nora Vidal', "---\nalias: 'Nori Vidal'\n---\n")).has('nori vidal')).toBe(true)
   })
+  it('una línea en blanco o un comentario entre alias no cortan la lista', async () => {
+    const p = await personasCon('Nora Vidal', '---\naliases:\n  - Nori Vidal\n\n  # apodo\n  - Noe Vidal\n\nrol: amiga\n---\n')
+    expect(p.has('nori vidal')).toBe(true)
+    expect(p.has('noe vidal')).toBe(true)
+    expect(p.has('amiga')).toBe(false)
+  })
   it('aliases vacío solo deja el nombre', async () => {
     const p = await personasCon('Nora Vidal', '---\naliases: []\n---\n')
     expect([...p].sort()).toEqual(['nora', 'nora vidal'])

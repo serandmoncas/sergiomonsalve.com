@@ -19,15 +19,32 @@ Este documento no contiene valores secretos.
    `curl -s "https://api.telegram.org/bot$(pbpaste)/getUpdates"` (token copiado
    otra vez) leer el `chat_id` y subirlo como `TELEGRAM_CHAT_ID`.
 3. Generar `TELEGRAM_WEBHOOK_SECRETO` y `COACH_CRON_SECRETO` con
-   `openssl rand -hex 32 | tee >(pbcopy) | vercel env add <NOMBRE> production --sensitive`,
+   `openssl rand -hex 32 | tr -d '\n' | tee >(pbcopy) | vercel env add <NOMBRE> production --sensitive`,
    sin mostrarlos. El de cron también se guarda en el Vault de Supabase
    (SQL editor): `select vault.create_secret('<valor pegado>', 'coach_cron_secreto');`
+   (sin salto de línea al final: por eso el `tr -d '\n'`).
 4. Merge del PR de DiarIA y del sitio, con OK de Sergio. Esperar el despliegue Ready.
-5. Registrar el webhook con `setWebhook`: `url=https://www.sergiomonsalve.com/api/coach/telegram`,
-   `secret_token` y `allowed_updates=["message","callback_query"]`.
-6. Aplicar `supabase/migrations/009_coach_cron.sql` en el SQL editor de Supabase.
-7. Prueba en producción: llamar una vez a la ruta del arranque a mano con el
-   secreto, tocar los botones y revisar el commit en `diaria-notas`. Después `/start`.
+5. Registrar el webhook con `setWebhook`. Se copia el token y se guarda con
+   `T=$(pbpaste)`; se copia el secreto de `TELEGRAM_WEBHOOK_SECRETO` y se guarda
+   con `S=$(pbpaste)` (nunca se imprimen). `max_connections=1` evita que
+   Telegram entregue los toques en paralelo y se pisen al anotar:
+   ```sh
+   curl -s "https://api.telegram.org/bot$T/setWebhook" \
+     --data-urlencode "url=https://www.sergiomonsalve.com/api/coach/telegram" \
+     --data-urlencode "secret_token=$S" \
+     --data-urlencode 'allowed_updates=["message","callback_query"]' \
+     --data-urlencode "max_connections=1"; unset T S
+   ```
+   La respuesta debe ser `{"ok":true,...}`.
+6. Aplicar `supabase/migrations/009_coach_cron.sql` en el SQL editor de Supabase,
+   como `postgres`. Si no puede crear `pg_cron` y `pg_net`, activarlas antes
+   desde el dashboard (Database > Extensions).
+7. Prueba en producción, por el camino real (nadie maneja el secreto): en el SQL
+   editor `select public.coach_llamar('arranque');` y luego
+   `select status_code, created from net._http_response order by created desc limit 1;`
+   (200 = bien; 404 = secreto distinto al de Vercel). Ojo: esto envía de verdad
+   el arranque de ese día. Después tocar los botones, revisar el commit en
+   `diaria-notas` y escribir `/start`.
 8. Una semana de uso, y se cierra DI-102.
 
 ## Horarios (pg_cron, en UTC; Bogotá no cambia de hora)
@@ -38,8 +55,7 @@ Este documento no contiene valores secretos.
 | `coach-bajon` | `30 18 * * *` | 13:30 |
 | `coach-cierre` | `0 1 * * *` | 20:00 |
 
-La URL usa `www.sergiomonsalve.com`: el dominio raíz responde 307 y pg_net no
-sigue redirecciones en POST.
+La URL usa `www.sergiomonsalve.com`: el dominio raíz responde 307; así se evita.
 
 ## Pausar
 

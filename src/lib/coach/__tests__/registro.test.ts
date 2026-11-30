@@ -5,7 +5,7 @@ vi.mock('server-only', () => ({}))
 
 import { lineaDeEvento, type Evento } from '@/lib/diaria'
 import { ErrorGithub } from '../../diario/github'
-import { anotar, leerRegistroRemoto, RUTA_REGISTRO } from '../registro'
+import { anotar, leerRegistroRemoto, pausa, RUTA_REGISTRO } from '../registro'
 
 const TOKEN = 'ghp_TOKEN_DE_PRUEBA_123'
 const MENSAJE = 'coach: enviado arranque (sintético)'
@@ -27,6 +27,7 @@ beforeEach(() => {
   process.env.DIARIA_GITHUB_TOKEN = TOKEN
   llamadas = []
   respuestas = []
+  vi.spyOn(pausa, 'esperar').mockResolvedValue()
   vi.stubGlobal(
     'fetch',
     vi.fn(async (entrada: string, init?: RequestInit) => {
@@ -41,7 +42,10 @@ beforeEach(() => {
     }),
   )
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
 
 describe('registro del coach en diaria-notas (DI-102)', () => {
   it('la ruta es la del registro', () => {
@@ -102,6 +106,36 @@ describe('registro del coach en diaria-notas (DI-102)', () => {
     respuestas = [1, 2, 3].flatMap(() => [lectura('', 's1'), status(409)])
     await expect(anotar(EVENTO, MENSAJE)).rejects.toEqual(new ErrorGithub('sin-turno'))
     expect(puts()).toHaveLength(3)
+  })
+
+  it('espera entre 150 y 400 ms antes de cada reintento, no antes del primer intento', async () => {
+    respuestas = [lectura('', 's1'), ok]
+    await anotar(EVENTO, MENSAJE)
+    expect(pausa.esperar).not.toHaveBeenCalled()
+
+    respuestas = [1, 2, 3].flatMap(() => [lectura('', 's1'), status(409)])
+    await expect(anotar(EVENTO, MENSAJE)).rejects.toEqual(new ErrorGithub('sin-turno'))
+    expect(pausa.esperar).toHaveBeenCalledTimes(2)
+    for (const [ms] of vi.mocked(pausa.esperar).mock.calls) {
+      expect(ms).toBeGreaterThanOrEqual(150)
+      expect(ms).toBeLessThan(400)
+    }
+  })
+
+  it('la pausa espera de verdad ese tiempo (timers falsos)', async () => {
+    vi.useFakeTimers()
+    try {
+      vi.mocked(pausa.esperar).mockRestore()
+      let listo = false
+      const p = pausa.esperar(300).then(() => (listo = true))
+      await vi.advanceTimersByTimeAsync(299)
+      expect(listo).toBe(false)
+      await vi.advanceTimersByTimeAsync(1)
+      await p
+      expect(listo).toBe(true)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('guardado-incierto no se reintenta y se propaga', async () => {

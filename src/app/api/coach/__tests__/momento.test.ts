@@ -28,6 +28,7 @@ vi.mock('@/lib/diaria/coach/decidir', async importOriginal => {
 })
 
 import { bovedaDePrueba } from '@/lib/diario/__tests__/ayudantes'
+import { pausa } from '@/lib/coach/registro'
 import { idDeMomento, correrMomento } from '@/lib/coach/momento'
 import { POST, maxDuration } from '../momento/[momento]/route'
 import * as modulo from '../momento/[momento]/route'
@@ -36,7 +37,11 @@ const SECRETO = 'secreto-de-prueba-123'
 const C = '<!-- fixture: sintética -->\n'
 const NOTAS = {
   '000 Personas/Lucía Ferrán.md': C + '# Lucía Ferrán\n',
-  'Tablero/Rutinas.md': C + '- [ ] Regar 🔁 every day\n- [ ] Llamar a Lucía Ferrán 🔁 every day\n',
+  '000 Personas/Mateo Quintero.md': '---\naliases:\n  - Teo Quintero\n---\n# Mateo Quintero\n',
+  'Tablero/Rutinas.md':
+    C +
+    '- [ ] Regar 🔁 every day\n- [ ] Llamar a Lucía Ferrán 🔁 every day\n' +
+    '- [ ] Escribirle a Teo Quintero 🔁 every day\n- [ ] Visitar a [[Mateo Quintero]] 🔁 every day\n',
 }
 
 type Llamada = { method: string; url: string; cuerpo: Record<string, unknown> | null }
@@ -71,6 +76,7 @@ beforeEach(async () => {
   puts = []
   lectura = () => Response.json({ sha: 's1', encoding: 'base64', content: base64(registro) })
   telegram = () => Response.json({ ok: true, result: { message_id: 7 } })
+  vi.spyOn(pausa, 'esperar').mockResolvedValue()
   vi.spyOn(console, 'error').mockImplementation(() => {})
   vi.stubGlobal(
     'fetch',
@@ -195,7 +201,8 @@ describe('ruta de los horarios del coach (DI-102)', () => {
     expect(ed).toHaveLength(1)
     expect(ed[0].cuerpo!.message_id).toBe(7)
     expect(ed[0].cuerpo!.text as string).toMatch(/\n⚠️ no quedó registrado$/)
-    expect(ed[0].cuerpo!.reply_markup).toEqual(deTelegram('sendMessage')[0].cuerpo!.reply_markup)
+    // Sin registro del envío los toques responderían «ya no vale»: se quita el teclado.
+    expect(ed[0].cuerpo!.reply_markup).toEqual({ inline_keyboard: [] })
   })
   it('si el aviso también falla, solo se registran códigos', async () => {
     puts = [0, 1, 2].map(() => () => new Response('no', { status: 409 }))
@@ -222,6 +229,19 @@ describe('ruta de los horarios del coach (DI-102)', () => {
     expect(deTelegram('sendMessage')).toHaveLength(1)
     expect(todo).not.toContain('lucía')
     expect(todo).not.toContain('ferrán')
+    expect(todo).toContain('regar')
+  })
+
+  it('privacidad: ni nombre, ni alias, ni enlace salen a Telegram (sendMessage ni editMessageText)', async () => {
+    puts = [0, 1, 2].map(() => () => new Response('no', { status: 409 }))
+    await pedir('arranque')
+    const salida = [...deTelegram('sendMessage'), ...deTelegram('editMessageText')]
+    expect(deTelegram('sendMessage')).toHaveLength(1)
+    expect(deTelegram('editMessageText')).toHaveLength(1)
+    const todo = JSON.stringify(salida.map(l => l.cuerpo)).toLowerCase()
+    for (const prohibido of ['lucía', 'ferrán', 'mateo', 'quintero', 'teo', '[[mateo', 'mateo quintero]]']) {
+      expect(todo).not.toContain(prohibido)
+    }
     expect(todo).toContain('regar')
   })
 })

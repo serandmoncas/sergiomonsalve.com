@@ -57,11 +57,15 @@ export async function tocar(cq: Toque): Promise<void> {
     await responderToque(cq.id, 'no se guardó, toca otra vez')
     return
   }
-  try {
-    const m = marcar(cq.message.text ?? '', cq.message.reply_markup?.inline_keyboard ?? [], dato.i, dato.accion)
-    await editar(cq.message.message_id, m.texto, m.teclado)
-  } catch (e) {
-    registrar('editar', e)
+  // Un mensaje viejo e inaccesible llega sin `text`: el toque ya quedó anotado y
+  // editar con texto vacío fallaría (o lo borraría).
+  if (cq.message.text !== undefined) {
+    try {
+      const m = marcar(cq.message.text, cq.message.reply_markup?.inline_keyboard ?? [], dato.i, dato.accion)
+      await editar(cq.message.message_id, m.texto, m.teclado)
+    } catch (e) {
+      registrar('editar', e)
+    }
   }
   await responderToque(cq.id)
 }

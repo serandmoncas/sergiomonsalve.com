@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('server-only', () => ({}))
 
+import { pausa } from '@/lib/coach/registro'
 import { POST, maxDuration } from '../telegram/route'
 import * as modulo from '../telegram/route'
 
@@ -52,6 +53,7 @@ const toque = (data: string, chat = 42, conMensaje = true, desde = 42) => ({
 })
 
 beforeEach(() => {
+  vi.spyOn(pausa, 'esperar').mockResolvedValue()
   process.env.TELEGRAM_WEBHOOK_SECRETO = SECRETO
   process.env.DIARIA_GITHUB_TOKEN = 'ghp_TOKEN_DE_PRUEBA'
   process.env.TELEGRAM_BOT_TOKEN = 'tok:PRUEBA'
@@ -176,6 +178,16 @@ describe('webhook del coach (DI-102)', () => {
     expect(r.status).toBe(200)
     expect(deTelegram('editMessageText')).toHaveLength(0)
     expect(deTelegram('answerCallbackQuery')[0].cuerpo!.text).toBe('no se guardó, toca otra vez')
+  })
+
+  it('mensaje sin texto (inaccesible): anota el toque y no edita', async () => {
+    const u = toque('h:20261201a:0')
+    delete (u.callback_query.message as { text?: string }).text
+    const r = await enviarUpdate(u)
+    expect(r.status).toBe(200)
+    expect(putsHechos()).toHaveLength(1)
+    expect(deTelegram('editMessageText')).toHaveLength(0)
+    expect(deTelegram('answerCallbackQuery')).toHaveLength(1)
   })
 
   it('con COACH_ACTIVO=no los toques siguen anotando', async () => {
