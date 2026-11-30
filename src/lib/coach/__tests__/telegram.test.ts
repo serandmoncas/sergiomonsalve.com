@@ -81,4 +81,36 @@ describe('telegram', () => {
     respuesta = () => new Response('<html>', { status: 200 })
     expect((await enviar('x', teclado).catch(e => e)).codigo).toBe('respuesta')
   })
+
+  it('400 con "message is not modified" lanza sin-cambios sin la descripción', async () => {
+    respuesta = () => Response.json({ ok: false, description: 'Bad Request: message is not modified: detalle' }, { status: 400 })
+    const e = await editar(5, 'x', []).catch(e => e)
+    expect(e.codigo).toBe('sin-cambios')
+    expect(String(e)).not.toContain('detalle')
+    respuesta = () => Response.json({ ok: false, description: 'otro' }, { status: 400 })
+    expect((await editar(5, 'x', []).catch(e => e)).codigo).toBe('telegram-400')
+  })
+
+  it('sin chat: enviar y responderTexto fallan antes de llamar', async () => {
+    delete process.env.TELEGRAM_CHAT_ID
+    expect((await enviar('x', teclado).catch(e => e)).codigo).toBe('sin-chat')
+    expect((await responderTexto('x').catch(e => e)).codigo).toBe('sin-chat')
+    expect(llamadas).toHaveLength(0)
+  })
+
+  it('200 con ok:false lanza respuesta', async () => {
+    respuesta = () => Response.json({ ok: false })
+    expect((await enviar('x', teclado).catch(e => e)).codigo).toBe('respuesta')
+  })
+
+  it('tiempo: aborto lanza tiempo', async () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('fetch', vi.fn((_u: string, init: RequestInit) => new Promise((_r, rej) => {
+      init.signal!.addEventListener('abort', () => rej(new Error('abort')))
+    })))
+    const p = enviar('x', teclado).catch(e => e)
+    await vi.advanceTimersByTimeAsync(10_001)
+    expect((await p).codigo).toBe('tiempo')
+    vi.useRealTimers()
+  })
 })

@@ -36,7 +36,14 @@ async function llamar(metodo: string, cuerpo: Record<string, unknown>): Promise<
     } catch {
       throw new ErrorTelegram(control.signal.aborted ? 'tiempo' : 'red')
     }
-    if (!res.ok) throw new ErrorTelegram(`telegram-${res.status}`)
+    if (!res.ok) {
+      // Un editar sin cambios responde 400; se distingue sin copiar la descripción.
+      if (res.status === 400) {
+        const d = await res.json().then((j: { description?: unknown }) => j?.description, () => undefined)
+        if (typeof d === 'string' && d.includes('message is not modified')) throw new ErrorTelegram('sin-cambios')
+      }
+      throw new ErrorTelegram(`telegram-${res.status}`)
+    }
     try {
       const json = (await res.json()) as { ok?: boolean; result?: unknown }
       if (json.ok !== true) throw new ErrorTelegram('respuesta')
@@ -50,7 +57,11 @@ async function llamar(metodo: string, cuerpo: Record<string, unknown>): Promise<
   }
 }
 
-const chat = () => process.env.TELEGRAM_CHAT_ID
+function chat(): string {
+  const id = process.env.TELEGRAM_CHAT_ID
+  if (!id) throw new ErrorTelegram('sin-chat')
+  return id
+}
 
 export async function enviar(texto: string, teclado: Teclado): Promise<number> {
   const r = (await llamar('sendMessage', {
