@@ -2,10 +2,10 @@ import 'server-only'
 import { decidir, leerRegistro, type Evento, type Momento } from '@/lib/diaria'
 import { obtenerBoveda } from '../diario/boveda'
 import { fechaBogota } from '../diario/fecha'
-import { ErrorGithub } from '../diario/github'
 import { entradaCoach } from './entrada'
+import { codigoDe } from './log'
 import { anotar, leerRegistroRemoto } from './registro'
-import { editar, enviar, ErrorTelegram, tecladoDe } from './telegram'
+import { editar, enviar, tecladoDe } from './telegram'
 
 export type ResultadoMomento = {
   estado: 200 | 502 | 503
@@ -18,12 +18,6 @@ const LETRA: Record<Momento, string> = { arranque: 'a', bajon: 'b', cierre: 'c' 
 /** Id corto del mensaje (sin ':'), p. ej. `('2026-12-01','bajon')` → `20261201b`. */
 export const idDeMomento = (dia: string, momento: Momento): string => dia.replaceAll('-', '') + LETRA[momento]
 
-/** Solo códigos: nunca texto, nombres ni secretos. */
-function codigoDe(e: unknown): string {
-  if (e instanceof ErrorGithub || e instanceof ErrorTelegram) return e.codigo
-  if (e instanceof Error && e.message === 'persona-ilegible') return 'persona-ilegible'
-  return 'desconocido'
-}
 const registrar = (donde: string, e: unknown) => console.error(`coach/momento: ${donde}: ${codigoDe(e)}`)
 
 /**
