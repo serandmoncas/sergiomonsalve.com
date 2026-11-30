@@ -1,0 +1,43 @@
+import 'server-only'
+import { lineaDeEvento, type Evento } from '@/lib/diaria'
+import { ErrorGithub, guardarArchivo, leerArchivo } from '../diario/github'
+
+/**
+ * Registro del coach (DI-102): un archivo JSONL en el repo privado de notas,
+ * al que solo se agregan líneas. Cada evento es un commit.
+ */
+export const RUTA_REGISTRO = 'Tablero/Coach/registro.jsonl'
+
+const INTENTOS = 3
+
+/** El registro tal como está en `main`; si aún no existe, texto vacío y sha null. */
+export async function leerRegistroRemoto(): Promise<{ texto: string; sha: string | null }> {
+  try {
+    return await leerArchivo(RUTA_REGISTRO)
+  } catch (e) {
+    if (e instanceof ErrorGithub && e.codigo === 'github-404') return { texto: '', sha: null }
+    throw e
+  }
+}
+
+const esShaViejo = (e: unknown) => e instanceof ErrorGithub && (e.codigo === 'github-409' || e.codigo === 'github-422')
+
+/**
+ * Agrega `evento` al final del registro. Si el archivo cambió entretanto
+ * (409/422) relee y repite hasta 3 veces; luego lanza `sin-turno`. Cualquier
+ * otro error se propaga, también `guardado-incierto`: el commit pudo existir y
+ * repetir duplicaría el evento.
+ */
+export async function anotar(evento: Evento, mensaje: string): Promise<void> {
+  for (let i = 0; i < INTENTOS; i++) {
+    const { texto, sha } = await leerRegistroRemoto()
+    const previo = texto === '' || texto.endsWith('\n') ? texto : `${texto}\n`
+    try {
+      await guardarArchivo(RUTA_REGISTRO, previo + lineaDeEvento(evento), sha, mensaje)
+      return
+    } catch (e) {
+      if (!esShaViejo(e)) throw e
+    }
+  }
+  throw new ErrorGithub('sin-turno')
+}
