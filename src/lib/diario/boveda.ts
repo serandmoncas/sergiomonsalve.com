@@ -44,7 +44,7 @@ export function reiniciarBoveda() {
   enCurso = null
 }
 
-const leerTexto = (fs: MemoriaFS, ruta: string) => {
+export const leerTexto = (fs: MemoriaFS, ruta: string) => {
   const datos = fs.leer(ruta)
   if (!datos) return null
   try {
