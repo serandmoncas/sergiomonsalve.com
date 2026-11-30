@@ -5,6 +5,8 @@ import {
   confirmFromWaitlist,
   promoteFromWaitlist,
   markEmailSent,
+  listRegistrations,
+  cancelRegistration,
   RegistrationsUnavailable,
   type SeatInput
 } from '../registrations'
@@ -26,7 +28,7 @@ vi.mock('@/lib/supabase/server', () => ({
       if (state.throwOnFrom) throw new Error('supabaseUrl is required')
       const result = state.results.shift() ?? { data: null, error: null }
       const q: Record<string, unknown> = {}
-      for (const method of ['select', 'insert', 'update', 'eq']) {
+      for (const method of ['select', 'insert', 'update', 'eq', 'in', 'order']) {
         q[method] = (...args: unknown[]) => {
           state.calls.push({ table, method, args })
           return q
@@ -171,5 +173,40 @@ describe('promoteFromWaitlist', () => {
   it('refuses when the count cannot be read (unknown capacity)', async () => {
     state.results = [{ data: null, error: { code: '42P01', message: 'missing' }, count: null }]
     expect(await promoteFromWaitlist('ana@mail.com')).toEqual({ ok: false, reason: 'unknown_count' })
+  })
+})
+
+describe('listRegistrations', () => {
+  it('lee la cohorte en orden de llegada y marca si salió el correo', async () => {
+    state.results = [{
+      data: [
+        { name: 'Ana', email: 'ana@mail.com', whatsapp: '+573001112233', device: 'computer', ai_experience: 'never', goal: 'g', project: '', status: 'confirmed', newsletter: false, created_at: '2026-12-01T00:00:00Z', last_email_sent_at: '2026-12-01T00:00:01Z' },
+        { name: 'Bea', email: 'bea@mail.com', whatsapp: '+573004445566', device: 'phone', ai_experience: 'often', goal: 'h', project: 'p', status: 'waitlist', newsletter: true, created_at: '2026-12-02T00:00:00Z', last_email_sent_at: null }
+      ],
+      error: null
+    }]
+    const rows = await listRegistrations()
+    expect(rows.map(r => [r.name, r.aiExperience, r.emailSent])).toEqual([['Ana', 'never', true], ['Bea', 'often', false]])
+    expect(state.calls).toContainEqual({ table: 'course_registrations', method: 'eq', args: ['cohort', 'ia-diciembre-2026'] })
+    expect(state.calls).toContainEqual({ table: 'course_registrations', method: 'order', args: ['created_at', { ascending: true }] })
+  })
+
+  it('sin tabla lanza RegistrationsUnavailable', async () => {
+    state.results = [{ data: null, error: { code: '42P01', message: 'missing' } }]
+    await expect(listRegistrations()).rejects.toBeInstanceOf(RegistrationsUnavailable)
+  })
+})
+
+describe('cancelRegistration', () => {
+  it('solo cancela confirmados o en espera, y dice si cambió algo', async () => {
+    state.results = [{ data: { email: 'ana@mail.com' }, error: null }]
+    expect(await cancelRegistration('ana@mail.com')).toBe(true)
+    expect(state.calls).toContainEqual({ table: 'course_registrations', method: 'update', args: [{ status: 'cancelled' }] })
+    expect(state.calls).toContainEqual({ table: 'course_registrations', method: 'in', args: ['status', ['confirmed', 'waitlist']] })
+  })
+
+  it('false si ya estaba cancelada o no existe', async () => {
+    state.results = [{ data: null, error: null }]
+    expect(await cancelRegistration('nadie@mail.com')).toBe(false)
   })
 })

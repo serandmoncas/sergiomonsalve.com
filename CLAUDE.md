@@ -41,7 +41,7 @@ Server-side queries use `createAdminClient()` from `src/lib/supabase/server.ts` 
 **API routes:**
 - `POST /api/contact` — contact form (Zod-validated, Supabase insert, Resend email)
 - `POST /api/comments` — public comment submission (Zod-validated with honeypot, saves as unapproved)
-- `POST /api/curso-ia/inscripcion` — inscripción al curso en vivo (`/es/curso-ia`). Config de la cohorte (fechas, cupo 20, cierre, WhatsApp, `youtubeId`) en `src/lib/curso-ia/cohorte.ts`. Pasar de lista de espera a confirmado: `npm run curso-ia:confirmar -- <correo>`.
+- `POST /api/curso-ia/inscripcion` — inscripción al curso en vivo (`/es/curso-ia`). Config de la cohorte (fechas, cupo 20, cierre, WhatsApp, `youtubeId`) en `src/lib/curso-ia/cohorte.ts`. Pasar de lista de espera a confirmado: `npm run curso-ia:confirmar -- <correo>`. La lista de inscritos, con confirmar (envía "Tienes cupo", respeta el cupo) y cancelar, está en `/admin/curso-ia` (server actions en `admin/curso-ia/acciones.ts`, cada una vuelve a exigir `ADMIN_EMAILS`).
 - `GET /api/admin/comments` — all comments for admin (admin-gated via `ADMIN_EMAILS`)
 - `PATCH /api/admin/comments/[id]` — approve a comment (admin-gated via `ADMIN_EMAILS`)
 - `DELETE /api/admin/comments/[id]` — delete a comment (admin-gated via `ADMIN_EMAILS`)

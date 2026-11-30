@@ -115,3 +115,70 @@ export async function promoteFromWaitlist(email: string, opts: { force?: boolean
   const row = await confirmFromWaitlist(email)
   return row ? { ok: true, name: row.name } : { ok: false, reason: 'not_waitlisted' }
 }
+
+export type Registration = {
+  name: string
+  email: string
+  whatsapp: string
+  device: Device
+  aiExperience: AiExperience
+  goal: string
+  project: string
+  status: RegistrationStatus | 'cancelled'
+  newsletter: boolean
+  createdAt: string
+  emailSent: boolean
+}
+
+type RegistrationRow = {
+  name: string
+  email: string
+  whatsapp: string
+  device: Device
+  ai_experience: AiExperience
+  goal: string
+  project: string
+  status: Registration['status']
+  newsletter: boolean
+  created_at: string
+  last_email_sent_at: string | null
+}
+
+// Para /admin/curso-ia: todas las inscripciones de la cohorte, en orden de llegada.
+export async function listRegistrations(): Promise<Registration[]> {
+  const supabase = createAdminClient()
+  const { data, error } = await supabase
+    .from('course_registrations')
+    .select('name, email, whatsapp, device, ai_experience, goal, project, status, newsletter, created_at, last_email_sent_at')
+    .eq('cohort', COHORTE.slug)
+    .order('created_at', { ascending: true })
+  if (error) throw toError(error)
+  return ((data ?? []) as RegistrationRow[]).map(r => ({
+    name: r.name,
+    email: r.email,
+    whatsapp: r.whatsapp,
+    device: r.device,
+    aiExperience: r.ai_experience,
+    goal: r.goal,
+    project: r.project,
+    status: r.status,
+    newsletter: r.newsletter,
+    createdAt: r.created_at,
+    emailSent: r.last_email_sent_at !== null
+  }))
+}
+
+// Libera el cupo (o saca de la lista de espera). true si había algo que cancelar.
+export async function cancelRegistration(email: string): Promise<boolean> {
+  const supabase = createAdminClient()
+  const { data, error } = await supabase
+    .from('course_registrations')
+    .update({ status: 'cancelled' })
+    .eq('cohort', COHORTE.slug)
+    .eq('email', email)
+    .in('status', ['confirmed', 'waitlist'])
+    .select('email')
+    .maybeSingle()
+  if (error) throw toError(error)
+  return data !== null
+}

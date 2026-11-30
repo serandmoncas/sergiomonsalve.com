@@ -11,6 +11,7 @@ const NAV = [
   { href: '/admin/guestbook' as const, label: 'Firmas', icon: '◇' },
   { href: '/admin/biblioteca' as const, label: 'Biblioteca', icon: '◎' },
   { href: '/admin/manual' as const, label: 'Manual', icon: '▤' },
+  { href: '/admin/curso-ia' as const, label: 'Curso IA', icon: '◉' },
   { href: '/admin/diario' as const, label: 'Diario', icon: '▣' },
 ]
 
