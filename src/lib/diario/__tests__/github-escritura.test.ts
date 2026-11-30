@@ -80,6 +80,12 @@ describe('escritura en GitHub (DI-087)', () => {
     await expect(guardarArchivo(RUTA, 'x', 'b1', MENSAJE)).rejects.toEqual(new ErrorGithub('guardado-incierto'))
   })
 
+  it('guardarArchivo con sha null crea el archivo: el PUT no lleva sha', async () => {
+    respuesta = () => Response.json({ content: { sha: 'b2' }, commit: { sha: 'c2', parents: [{ sha: 'c1' }] } })
+    await guardarArchivo(RUTA, 'x', null, MENSAJE)
+    expect(JSON.parse(llamadas[0].cuerpo!)).not.toHaveProperty('sha')
+  })
+
   it('el cuerpo del PUT no lleva el token', async () => {
     respuesta = () => Response.json({ content: { sha: 'b2' }, commit: { sha: 'c2', parents: [{ sha: 'c1' }] } })
     await guardarArchivo(RUTA, 'x', 'b1', MENSAJE)

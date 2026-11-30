@@ -134,11 +134,12 @@ export async function leerArchivo(ruta: string, ref: string = RAMA): Promise<{ t
 /**
  * Guarda `texto` en `ruta` con un commit en `main`. GitHub rechaza (409/422)
  * si `shaArchivo` ya no es el actual: así nunca se pisa un cambio ajeno.
+ * Con `shaArchivo` null crea el archivo nuevo.
  */
 export async function guardarArchivo(
   ruta: string,
   texto: string,
-  shaArchivo: string,
+  shaArchivo: string | null,
   mensaje: string,
 ): Promise<{ commit: string; padre: string; bytes: Uint8Array }> {
   const bytes = new TextEncoder().encode(texto)
@@ -157,7 +158,8 @@ export async function guardarArchivo(
       body: JSON.stringify({
         message: mensaje,
         content: Buffer.from(bytes).toString('base64'),
-        sha: shaArchivo,
+        // Con null se crea el archivo: sin `sha`, GitHub lo rechaza si ya existe.
+        ...(shaArchivo === null ? {} : { sha: shaArchivo }),
         branch: RAMA,
         author: AUTOR,
         committer: AUTOR,
