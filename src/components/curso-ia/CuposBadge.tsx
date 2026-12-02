@@ -6,14 +6,16 @@ export default function CuposBadge({ confirmed, capacity, closed }: Props) {
   const t = useTranslations('cursoIa')
   if (confirmed === null) return null
 
-  const left = Math.max(capacity - confirmed, 0)
-  const label = closed ? t('cuposClosed') : left === 0 ? t('cuposFull') : t('cuposLeft', { left, capacity })
-  const urgent = !closed && left > 0 && left <= 5
+  // No se muestra cuántos cupos quedan (decisión de Sergio, 2 dic 2026): solo se avisa
+  // cuando ya no hay cupos o cuando la inscripción cerró.
+  const full = confirmed >= capacity
+  if (!closed && !full) return null
+  const label = closed ? t('cuposClosed') : t('cuposFull')
 
   return (
     <p
       className={`inline-block font-mono text-xs px-3 py-1.5 rounded-sm border ${
-        urgent || left === 0 ? 'border-accent text-accent' : 'border-border text-text-secondary'
+        closed ? 'border-border text-text-secondary' : 'border-accent text-accent'
       }`}
       role="status"
     >

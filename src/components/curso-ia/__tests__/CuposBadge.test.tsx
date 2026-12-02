@@ -8,9 +8,14 @@ vi.mock('next-intl', () => ({
 }))
 
 describe('CuposBadge', () => {
-  it('shows the seats left out of the capacity', () => {
-    render(<CuposBadge confirmed={7} capacity={20} closed={false} />)
-    expect(screen.getByText('cuposLeft:{"left":13,"capacity":20}')).toBeInTheDocument()
+  it('does not show how many seats are left while there are seats', () => {
+    const { container } = render(<CuposBadge confirmed={7} capacity={20} closed={false} />)
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it('does not show a count even when few seats are left', () => {
+    const { container } = render(<CuposBadge confirmed={18} capacity={20} closed={false} />)
+    expect(container).toBeEmptyDOMElement()
   })
 
   it('says the seats are full at capacity', () => {

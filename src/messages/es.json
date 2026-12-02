@@ -468,7 +468,6 @@
       "Sin instalar nada",
       "Cupo de 20 personas"
     ],
-    "cuposLeft": "Quedan {left} de {capacity} cupos",
     "cuposFull": "Cupos llenos: inscríbete en la lista de espera",
     "cuposClosed": "Este grupo ya empezó",
     "ctaTop": "Quiero mi cupo",
