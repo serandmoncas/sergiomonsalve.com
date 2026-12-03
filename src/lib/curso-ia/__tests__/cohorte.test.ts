@@ -3,7 +3,8 @@ import { COHORTE, isClosed } from '../cohorte'
 
 describe('COHORTE', () => {
   it('has the four December sessions in order', () => {
-    expect(COHORTE.sessions.map(s => s.date)).toEqual(['2026-12-09', '2026-12-10', '2026-12-14', '2026-12-15'])
+    expect(COHORTE.startDate).toBe('2026-12-09')
+    expect(COHORTE.sessions.map(s => s.topicKey)).toEqual(['s1', 's2', 's3', 's4'])
   })
 
   it('caps the cohort at 20 seats', () => {

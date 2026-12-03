@@ -5,12 +5,13 @@ import type { RegistrationRequest } from './schema'
 export type EmailMessage = { subject: string; text: string; html: string }
 
 const SESSIONS = [
-  'Clase 1 · miércoles 9 de diciembre: tu primera conversación útil y segura, y creas tu Palacio de Memoria (la biografía que le da contexto a la IA)',
-  'Clase 2 · jueves 10 de diciembre: la IA con tus papeles, fotos y voz, y cómo no caer en estafas',
-  'Clase 3 · lunes 14 de diciembre: tu asistente personal, que organiza tu día con lo que sabe de ti',
-  'Clase 4 · martes 15 de diciembre: úsalo en tu día a día y mira hasta dónde llega esto'
+  'Clase 1: tu primera conversación útil y segura, y creas tu Palacio de Memoria (la biografía que le da contexto a la IA)',
+  'Clase 2: la IA con tus papeles, fotos y voz, y cómo no caer en estafas',
+  'Clase 3: tu asistente personal, que organiza tu día con lo que sabe de ti',
+  'Clase 4: úsalo en tu día a día y mira hasta dónde llega esto'
 ]
-const HOURS = 'Todas de 7:00 a 8:30 p. m. (hora de Colombia), por Google Meet.'
+const HOURS =
+  'Empezamos el miércoles 9 de diciembre. El horario lo acordamos con el grupo por WhatsApp, y todas las clases son por Google Meet.'
 const ACCOUNT_STEPS = [
   'Entra a https://claude.ai desde el computador.',
   'Crea tu cuenta gratuita con este mismo correo.',
