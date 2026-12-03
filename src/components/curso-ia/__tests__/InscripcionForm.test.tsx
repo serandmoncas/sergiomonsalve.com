@@ -65,7 +65,7 @@ describe('InscripcionForm', () => {
     fill()
     fireEvent.click(screen.getByRole('button', { name: 'form.cta' }))
     await waitFor(() => expect(screen.getByText('form.emailFailed')).toBeInTheDocument())
-    expect(screen.getByRole('link', { name: /whatsapp/i })).toHaveAttribute('href', 'https://wa.me/573239105762')
+    expect(screen.getByRole('link', { name: /whatsapp/i })).toHaveAttribute('href', 'https://wa.me/573128424438')
   })
 
   it('offers WhatsApp when registrations are unavailable (503)', async () => {
@@ -74,7 +74,7 @@ describe('InscripcionForm', () => {
     fill()
     fireEvent.click(screen.getByRole('button', { name: 'form.cta' }))
     await waitFor(() => expect(screen.getByText('form.errorUnavailable')).toBeInTheDocument())
-    expect(screen.getByRole('link', { name: /whatsapp/i })).toHaveAttribute('href', 'https://wa.me/573239105762')
+    expect(screen.getByRole('link', { name: /whatsapp/i })).toHaveAttribute('href', 'https://wa.me/573128424438')
   })
 
   it('does not submit without the privacy consent', () => {

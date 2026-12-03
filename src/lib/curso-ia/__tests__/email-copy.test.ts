@@ -31,7 +31,7 @@ describe('confirmedEmail', () => {
   it('explains how to create the free account and where the call link comes from', () => {
     expect(msg.text).toContain('claude.ai')
     expect(msg.text).toMatch(/2 días antes/)
-    expect(msg.text).toContain('wa.me/573239105762')
+    expect(msg.text).toContain('wa.me/573128424438')
   })
 
   it('escapes the name in the HTML version', () => {

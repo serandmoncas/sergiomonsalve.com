@@ -26,7 +26,7 @@ describe('grupos de estudio', () => {
 
   it('prefills the WhatsApp message with the group', () => {
     const url = whatsappGrupo('principiante')
-    expect(url.startsWith('https://wa.me/573239105762?text=')).toBe(true)
+    expect(url.startsWith('https://wa.me/573128424438?text=')).toBe(true)
     expect(decodeURIComponent(url.split('text=')[1])).toContain('grupo de estudio principiante')
   })
 
