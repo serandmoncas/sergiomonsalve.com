@@ -1,12 +1,10 @@
+import { WHATSAPP } from '@/lib/contact'
+
 // Grupos de estudio de Claude Code. Única fuente de los niveles, su contenido y los enlaces.
 // La página solo existe en español, por eso el texto vive aquí y no en messages/.
 
-// WhatsApp propio de los grupos de estudio (distinto del WHATSAPP general del sitio).
-export const WHATSAPP_GRUPOS = {
-  number: '573128424438',
-  display: '+57 312 842 4438',
-  url: 'https://wa.me/573128424438'
-} as const
+// Los grupos usan el WhatsApp público del sitio.
+export const WHATSAPP_GRUPOS = WHATSAPP
 
 export type NivelGrupo = 'principiante' | 'intermedio' | 'avanzado'
 
