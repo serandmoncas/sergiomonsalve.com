@@ -11,7 +11,7 @@ describe('COHORTE', () => {
   })
 
   it('exposes the public WhatsApp contact in one place', () => {
-    expect(COHORTE.whatsapp.url).toBe('https://wa.me/573239105762')
+    expect(COHORTE.whatsapp.url).toBe('https://wa.me/573128424438')
   })
 })
 
