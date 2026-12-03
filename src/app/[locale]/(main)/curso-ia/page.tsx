@@ -86,7 +86,7 @@ export default async function CursoIaPage() {
         </div>
         <ol className="space-y-4">
           {sessions.map((s, i) => (
-            <li key={s.day} className="bg-surface border border-border rounded-sm p-5 space-y-2">
+            <li key={i} className="bg-surface border border-border rounded-sm p-5 space-y-2">
               <p className="font-mono text-xs text-accent">{`0${i + 1}`} · {s.day}</p>
               <h3 className="text-base font-semibold text-text">{s.title}</h3>
               <p className="text-sm text-text-secondary leading-relaxed">

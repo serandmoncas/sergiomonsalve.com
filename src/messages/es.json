@@ -63,7 +63,7 @@
     "privacyTitle": "Tratamiento de datos",
     "propuestaTitle": "Propuesta",
     "cursoIaTitle": "Curso gratuito de IA en vivo",
-    "cursoIaDescription": "4 clases en vivo para empezar con IA sin pagar nada: 9, 10, 14 y 15 de diciembre. Cupo de 20 personas.",
+    "cursoIaDescription": "4 clases en vivo para empezar con IA sin pagar nada, desde el miércoles 9 de diciembre y en horario flexible. Cupo de 20 personas.",
     "formacionTitle": "Formación",
     "formacionDescription": "Sprints de Aprendizaje para equipos y cohortes en vivo con el Método MAPA. Aprende cualquier habilidad en semanas con un profesor de EAFIT e ingeniero de IA.",
     "carpinteriaTitle": "CarpinterIA · Curso de melamina",
@@ -474,26 +474,26 @@
     "videoTitle": "Video de invitación al curso",
     "program": {
       "label": "Programa",
-      "title": "4 clases, de 7:00 a 8:30 p. m. (hora de Colombia)",
+      "title": "4 clases desde el miércoles 9 de diciembre, en horario flexible",
       "youLeave": "Sales con",
       "sessions": {
         "s1": {
-          "day": "Miércoles 9 de diciembre",
+          "day": "Empieza el miércoles 9 de diciembre",
           "title": "Tu primera conversación útil, y segura: creas tu Palacio de Memoria",
           "outcome": "Tu Palacio de Memoria: una biografía corta que le da contexto a la IA (sabiendo qué sí contar y qué no), y la primera respuesta de una IA que te conoce."
         },
         "s2": {
-          "day": "Jueves 10 de diciembre",
+          "day": "Fecha por acordar con el grupo",
           "title": "La IA con tus papeles, fotos y voz, y cómo no caer en estafas",
           "outcome": "Un documento tuyo explicado en palabras sencillas, según tu contexto, y tu regla de 3 pasos antes de reenviar o pagar."
         },
         "s3": {
-          "day": "Lunes 14 de diciembre",
+          "day": "Fecha por acordar con el grupo",
           "title": "Tu asistente personal: tu Palacio de Memoria con instrucciones",
           "outcome": "Un asistente que organiza tu día, tus pendientes y tus decisiones con lo que sabe de ti."
         },
         "s4": {
-          "day": "Martes 15 de diciembre",
+          "day": "Fecha por acordar con el grupo",
           "title": "Úsalo en tu día a día y mira hasta dónde llega esto",
           "outcome": "Tu rutina diaria con IA y un plan para seguir: verás en vivo un cerebro digital completo."
         }
@@ -517,7 +517,7 @@
     "signup": {
       "label": "Inscripción",
       "title": "Aparta tu cupo",
-      "desc": "Es gratis. Te llega un correo con las fechas y el paso a paso para crear tu cuenta."
+      "desc": "Es gratis. Te llega un correo con el paso a paso para crear tu cuenta, y acordamos el horario por WhatsApp."
     },
     "faq": {
       "label": "Preguntas frecuentes",
@@ -578,7 +578,7 @@
     "formacionBanner": {
       "label": "Curso gratuito en vivo · diciembre",
       "title": "Empieza con IA sin pagar nada",
-      "desc": "4 clases en vivo: 9, 10, 14 y 15 de diciembre. Cupo de 20 personas.",
+      "desc": "4 clases en vivo desde el miércoles 9 de diciembre, en horario flexible. Cupo de 20 personas.",
       "cta": "Ver programa e inscribirme"
     }
   },

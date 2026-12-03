@@ -22,10 +22,11 @@ describe('confirmedEmail', () => {
     expect(msg.text).toContain('Hola, Ana')
   })
 
-  it('lists the four sessions with day names and the time', () => {
-    for (const day of ['miércoles 9', 'jueves 10', 'lunes 14', 'martes 15']) expect(msg.text).toContain(day)
-    expect(msg.text).toContain('7:00')
-    expect(msg.text).toContain('8:30')
+  it('lists the four sessions, the start date and the flexible schedule', () => {
+    // Horario flexible (decisión de Sergio, 3 dic 2026): solo se fija el inicio.
+    expect(msg.text).toContain('miércoles 9 de diciembre')
+    expect(msg.text).toContain('horario lo acordamos con el grupo')
+    for (const old of ['jueves 10', 'lunes 14', 'martes 15', '7:00']) expect(msg.text).not.toContain(old)
   })
 
   it('explains how to create the free account and where the call link comes from', () => {
