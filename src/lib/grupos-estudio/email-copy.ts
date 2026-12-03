@@ -1,6 +1,5 @@
-import { WHATSAPP } from '@/lib/contact'
 import type { EmailMessage } from '@/lib/curso-ia/email-copy'
-import { grupoPorNivel } from './grupos'
+import { grupoPorNivel, WHATSAPP_GRUPOS } from './grupos'
 import type { InscripcionGrupo } from './schema'
 
 function escapeHtml(value: string) {
@@ -28,7 +27,7 @@ export function bienvenidaGrupo(r: Pick<InscripcionGrupo, 'name' | 'group'>): Em
     grupo.temas,
     'Si quieres adelantar, estos materiales son gratuitos:',
     grupo.materiales,
-    `Mi WhatsApp: ${WHATSAPP.display} · ${WHATSAPP.url}`,
+    `Mi WhatsApp: ${WHATSAPP_GRUPOS.display} · ${WHATSAPP_GRUPOS.url}`,
     'Sergio Monsalve'
   ])
 }

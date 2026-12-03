@@ -26,7 +26,7 @@ describe('grupos de estudio', () => {
 
   it('prefills the WhatsApp message with the group', () => {
     const url = whatsappGrupo('principiante')
-    expect(url.startsWith('https://wa.me/573239105762?text=')).toBe(true)
+    expect(url.startsWith('https://wa.me/573128424438?text=')).toBe(true)
     expect(decodeURIComponent(url.split('text=')[1])).toContain('grupo de estudio principiante')
   })
 
@@ -53,5 +53,14 @@ describe('inscripcionGrupoSchema', () => {
 
   it('rejects links in free text', () => {
     expect(inscripcionGrupoSchema.safeParse({ ...VALID, goal: 'mira https://evil.shop' }).success).toBe(false)
+  })
+})
+
+describe('bienvenidaGrupo', () => {
+  it('uses the study groups WhatsApp, not the site-wide one', async () => {
+    const { bienvenidaGrupo } = await import('../email-copy')
+    const msg = bienvenidaGrupo({ name: 'Ana', group: 'avanzado' })
+    expect(msg.text).toContain('+57 312 842 4438')
+    expect(msg.text).not.toContain('323 910 5762')
   })
 })
