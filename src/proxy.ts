@@ -59,9 +59,10 @@ export async function proxy(request: NextRequest) {
   }
 
   // El curso de IA en vivo es solo en español.
-  if (/^\/en\/curso-ia\/?$/.test(pathname)) {
+  const enCurso = pathname.match(/^\/en\/curso-ia(\/cuenta)?\/?$/)
+  if (enCurso) {
     const url = request.nextUrl.clone()
-    url.pathname = '/es/curso-ia'
+    url.pathname = `/es/curso-ia${enCurso[1] ?? ''}`
     return NextResponse.redirect(url, 307)
   }
 
