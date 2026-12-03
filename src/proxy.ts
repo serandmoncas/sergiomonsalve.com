@@ -65,6 +65,13 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 307)
   }
 
+  // Los grupos de estudio también son solo en español.
+  if (/^\/en\/grupos-estudio\/?$/.test(pathname)) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/es/grupos-estudio'
+    return NextResponse.redirect(url, 307)
+  }
+
   const isManualProtected = MANUAL_PROTECTED.test(pathname)
   const isAdminPath = /^\/(es|en)\/admin/.test(pathname)
   const isLoginPath = /^\/(es|en)\/admin\/login/.test(pathname)

@@ -29,7 +29,7 @@ export class RegistrationsUnavailable extends Error {
 
 const MISSING_CODES = new Set(['42P01', '42883', 'PGRST202', 'PGRST205'])
 
-function toError(error: { code?: string; message?: string }): Error {
+export function toError(error: { code?: string; message?: string }): Error {
   const message = error.message ?? 'Supabase error'
   return error.code && MISSING_CODES.has(error.code) ? new RegistrationsUnavailable(message) : new Error(message)
 }
