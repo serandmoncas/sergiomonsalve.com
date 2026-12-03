@@ -1,4 +1,5 @@
 import { COHORTE } from './cohorte'
+import { GUIA_CUENTA_URL } from './guia-cuenta'
 import type { RegistrationStatus } from './registrations'
 import type { RegistrationRequest } from './schema'
 
@@ -12,12 +13,6 @@ const SESSIONS = [
 ]
 const HOURS =
   'Empezamos el miércoles 9 de diciembre. El horario lo acordamos con el grupo por WhatsApp, y todas las clases son por Google Meet.'
-const ACCOUNT_STEPS = [
-  'Entra a https://claude.ai desde el computador.',
-  'Crea tu cuenta gratuita con este mismo correo.',
-  'Acepta las condiciones y abre un chat nuevo para comprobar que funciona.',
-  'Escríbeme "listo" por WhatsApp. Si algo no te funciona, conéctate 15 minutos antes de la clase 1 y lo resolvemos juntos.'
-]
 
 function escapeHtml(value: string) {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -51,8 +46,8 @@ export function confirmedEmail(name: string): EmailMessage {
     SESSIONS,
     HOURS,
     'El enlace de Google Meet te llega por WhatsApp y por correo 2 días antes de la primera clase (videollamada; en el computador no hay que instalar nada).',
-    'Antes de empezar, crea tu cuenta gratuita (toma 5 minutos):',
-    ACCOUNT_STEPS,
+    `Antes de empezar, crea tu cuenta gratuita en claude.ai (toma 5 minutos). Aquí está la guía paso a paso: ${GUIA_CUENTA_URL}`,
+    'Cuando la tengas, escríbeme "listo" por WhatsApp. Si no quieres dar tu celular, no hay problema: haces el curso con Gemini, y la guía también lo explica.',
     `Mi WhatsApp: ${COHORTE.whatsapp.display} · ${COHORTE.whatsapp.url}`,
     `Nos vemos el miércoles 9.\n${SIGNATURE}`
   ])
