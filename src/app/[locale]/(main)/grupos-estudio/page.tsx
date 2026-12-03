@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import InscripcionGrupoForm from '@/components/grupos-estudio/InscripcionGrupoForm'
-import { WHATSAPP } from '@/lib/contact'
-import { enlaceInscripcion, esNivel, GRUPOS, PAGINA, REDES, whatsappGrupo } from '@/lib/grupos-estudio/grupos'
+import { WHATSAPP_GRUPOS, enlaceInscripcion, esNivel, GRUPOS, PAGINA, REDES, whatsappGrupo } from '@/lib/grupos-estudio/grupos'
 
 const TITLE = 'Grupos de estudio de Claude Code'
 const DESCRIPTION =
@@ -43,7 +42,7 @@ export default async function GruposEstudioPage({ searchParams }: { searchParams
             Inscríbete aquí
           </a>
           <a href={whatsappGrupo()} target="_blank" rel="noopener noreferrer" className={outline}>
-            Escríbeme a WhatsApp · {WHATSAPP.display}
+            Escríbeme a WhatsApp · {WHATSAPP_GRUPOS.display}
           </a>
         </div>
       </header>
@@ -107,7 +106,7 @@ export default async function GruposEstudioPage({ searchParams }: { searchParams
           ))}
           <li>
             <a href={whatsappGrupo()} target="_blank" rel="noopener noreferrer" className={outline}>
-              WhatsApp · {WHATSAPP.display}
+              WhatsApp · {WHATSAPP_GRUPOS.display}
             </a>
           </li>
         </ul>

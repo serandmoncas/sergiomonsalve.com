@@ -2,8 +2,7 @@
 
 import { useState } from 'react'
 import { Link } from '@/i18n/navigation'
-import { WHATSAPP } from '@/lib/contact'
-import { GRUPOS, type NivelGrupo } from '@/lib/grupos-estudio/grupos'
+import { GRUPOS, WHATSAPP_GRUPOS, type NivelGrupo } from '@/lib/grupos-estudio/grupos'
 
 type Status = 'idle' | 'loading' | 'done' | 'error' | 'unavailable' | 'noLinks' | 'badWhatsapp'
 
@@ -54,8 +53,8 @@ export default function InscripcionGrupoForm({ initialGroup }: { initialGroup: N
   }
 
   const whatsappLink = (
-    <a href={WHATSAPP.url} target="_blank" rel="noopener noreferrer" className="underline text-accent">
-      WhatsApp {WHATSAPP.display}
+    <a href={WHATSAPP_GRUPOS.url} target="_blank" rel="noopener noreferrer" className="underline text-accent">
+      WhatsApp {WHATSAPP_GRUPOS.display}
     </a>
   )
 
