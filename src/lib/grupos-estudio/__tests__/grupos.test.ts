@@ -57,10 +57,10 @@ describe('inscripcionGrupoSchema', () => {
 })
 
 describe('bienvenidaGrupo', () => {
-  it('uses the study groups WhatsApp, not the site-wide one', async () => {
+  it('uses the site-wide WhatsApp', async () => {
+    const { WHATSAPP } = await import('@/lib/contact')
     const { bienvenidaGrupo } = await import('../email-copy')
     const msg = bienvenidaGrupo({ name: 'Ana', group: 'avanzado' })
-    expect(msg.text).toContain('+57 312 842 4438')
-    expect(msg.text).not.toContain('323 910 5762')
+    expect(msg.text).toContain(WHATSAPP.display)
   })
 })
