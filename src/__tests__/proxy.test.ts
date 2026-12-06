@@ -34,6 +34,12 @@ describe('proxy', () => {
     expect(new URL(res.headers.get('location')!).pathname).toBe('/es/curso-ia')
   })
 
+  it('/en/curso-ia/cuenta redirige 307 a /es/curso-ia/cuenta', async () => {
+    const res = await proxy(req('/en/curso-ia/cuenta'))
+    expect(res.status).toBe(307)
+    expect(new URL(res.headers.get('location')!).pathname).toBe('/es/curso-ia/cuenta')
+  })
+
   it('/en/manual-de-usuario/n/x redirige 307 a /es conservando ruta y query', async () => {
     const res = await proxy(req('/en/manual-de-usuario/n/x?r=y'))
     expect(res.status).toBe(307)

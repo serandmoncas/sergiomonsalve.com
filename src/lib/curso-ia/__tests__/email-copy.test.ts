@@ -35,6 +35,12 @@ describe('confirmedEmail', () => {
     expect(msg.text).toContain('wa.me/573128424438')
   })
 
+  it('links to the account guide instead of listing the steps (decisión de Sergio, 3 dic 2026)', () => {
+    expect(msg.text).toContain('https://sergiomonsalve.com/es/curso-ia/cuenta')
+    expect(msg.text).toContain('Gemini')
+    expect(msg.text).not.toContain('con este mismo correo')
+  })
+
   it('escapes the name in the HTML version', () => {
     expect(confirmedEmail('<b>x</b>').html).not.toContain('<b>x</b>')
   })
