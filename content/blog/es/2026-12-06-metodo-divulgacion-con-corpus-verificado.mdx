@@ -1,0 +1,62 @@
+---
+title: "Primero la verdad, después la historia: un método para hacer divulgación sobre algo que te llamó la atención"
+date: "2026-12-06"
+description: "Un reel sobre un tritón con 'costillas envenenadas' nos llevó a armar un método: juntar un corpus verificado con fuentes, que agentes de IA se revisen entre sí y, de ahí, sacar varias piezas sin miedo a publicar algo falso."
+tags: ["divulgacion", "ia", "metodo", "agentes", "aprender-en-publico"]
+---
+
+Todo empezó con un reel. JJ y yo vimos uno sobre el gallipato, un tritón que, según el video, tiene *costillas envenenadas* y las saca por la piel. La reacción natural era compartirlo. La que tuvimos fue otra: ¿será cierto?
+
+Resultó que el reel estaba medio bien. Las costillas sí salen por la piel, pero no tienen veneno: el veneno lo pone la piel, y que la punta salga "untada" es una suposición de 1978 que nadie ha medido. Lo conté en [lo que el reel no te contó del gallipato](/es/blog/2026-12-06-lo-que-el-reel-no-te-conto-del-gallipato).
+
+Ese matiz es el contenido. Y para encontrarlo no bastó con buscar en Google: tuvimos que ordenar lo que se sabe antes de contarlo. De ahí salió un método que queremos repetir con otros temas.
+
+**Cómo lo hice.** Es un método en construcción, propuesto por JJ y por mí. Los agentes de Claude investigaron, verificaron y escribieron borradores; Claude escribió el borrador de este post y yo lo edité. El método completo, con todo lo que produjo, está abierto en [github.com/serandmoncas/gallipato](https://github.com/serandmoncas/gallipato).
+
+## La idea en una línea
+
+**Primero se arma la verdad y después se cuenta.**
+
+Lo normal es al revés: uno tiene una idea para un video, la escribe y busca datos que la respalden. El problema es que así uno encuentra lo que quiere encontrar. Nosotros hacemos primero un **corpus**: una colección de hechos verificados, imágenes con licencia libre y mitos con su veredicto. De ese corpus salen después varias piezas (un post, un video corto, un carrusel, una animación) sin volver a investigar y sin miedo a publicar algo falso o con derechos ajenos.
+
+## Los siete pasos
+
+1. **Chispa.** Algo te sorprende. Anota qué fue y dónde lo viste. Esa sorpresa es tu gancho, y lo que viste es el primer "mito" a revisar.
+2. **Ángulo.** Decide para quién es y qué se lleva. En nuestro caso: público curioso sin formación en biología, que se va sabiendo cómo se defiende el gallipato de verdad.
+3. **Corpus.** Investigar en notas pequeñas: **un hecho por nota**, cada uno con su fuente. Las imágenes, solo si tienen licencia libre, con su atribución lista. Y los mitos, cada uno con lo que es cierto y lo que no.
+4. **Verificación cruzada.** Un agente distinto del que escribió el hecho, sin ver su conclusión, abre las fuentes y lo contrasta. Lo dudoso no se esconde: se marca y lo decidimos las personas.
+5. **Piezas.** Cada pieza dice qué hechos usa. Si una afirmación no está en el corpus, no va.
+6. **Publicar** con las atribuciones de cada imagen y una línea honesta sobre qué hizo la IA.
+7. **Aprender.** Qué gustó, qué se entendió mal, qué le faltó al corpus. Eso mejora el corpus y el método.
+
+## Qué hace que una pieza valga la pena
+
+Nos pusimos seis criterios. Una pieza pasa si es:
+
+- **Verdadera:** cada afirmación remite a un hecho verificado.
+- **Sorprendente:** abre con algo que no esperabas.
+- **Comprensible:** la entiende alguien sin formación en el tema.
+- **Honesta:** dice cuándo algo es incierto y corrige el mito en vez de repetirlo.
+- **Legal:** cada imagen tiene licencia libre y su atribución.
+- **Trazable:** puedes ir de la pieza al hecho y del hecho a la fuente.
+
+El cuarto es el que más me gusta. Con el gallipato, lo honesto fue decir "probablemente, pero nadie lo ha medido". Esa frase, que en otro contexto parecería debilidad, terminó siendo lo más interesante del post.
+
+## Dos personas, sus agentes y un repositorio
+
+La parte nueva para mí es cómo trabajamos. JJ y yo usamos Claude Code, y nuestros agentes trabajan sobre el mismo repositorio en GitHub con reglas escritas: cada uno toma una tarea, trabaja en su propia rama, y **el agente de uno verifica lo que escribió el del otro**. Nosotros decidimos lo que queda en duda y aprobamos los cambios.
+
+Un script revisa todo en segundos: que ningún hecho quede sin fuente, que no se cite una fuente que no existe y que ninguna imagen entre sin licencia. Ya nos atrapó dos errores en el primer día: rechazaba una licencia válida (la versión 2.5 de Creative Commons) y un nombre de archivo demasiado largo.
+
+## Lo que aprendimos en el primer caso
+
+- **No había ningún video libre del mecanismo.** Buscamos en Wikimedia Commons, iNaturalist, Flickr, YouTube y artículos abiertos. Nada. Eso no es un fracaso del método: es un hallazgo, y nos dice qué pieza tenemos que crear nosotros, una animación.
+- **Muchos datos quedan "por verificar".** Varios detalles solo están en artículos que no se pueden leer gratis o que bloquean a los agentes. En vez de esconderlos o darlos por buenos, los publicamos marcados *(por verificar)* y los vamos cerrando.
+- **Las fuentes se contradicen**, incluso las buenas. Un estudio de 2023 dice que las verrugas por donde sale la costilla producen las toxinas; el estudio original de 1978 dice que no tienen glándulas de veneno. Un método que obliga a citar encuentra esas grietas.
+- **Los agentes también pueden pasarse.** Uno de los nuestros, para leer un artículo, usó un navegador automático que se saltó un control anti-bots. Ahora la regla es explícita: solo fuentes de acceso abierto, sin saltarse muros de pago.
+
+## Para usarlo con tu tema
+
+Todo es reutilizable menos el contenido: la estructura del corpus, las reglas para los agentes, la política de licencias y los scripts. Para otro animal, una planta o un hongo, se empieza otra vez por la chispa.
+
+Si te sirve, está en [github.com/serandmoncas/gallipato](https://github.com/serandmoncas/gallipato). Y si se te ocurre un tema que te sorprendió en un reel y quieres que lo pasemos por el método, cuéntame en los comentarios.

@@ -206,3 +206,11 @@ body {
 [data-ocultar-desde-aqui] [data-desde-aqui] {
   display: none;
 }
+
+/* Imágenes dentro de los posts (añadido con los posts del gallipato, dic 2026) */
+.mdx-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  margin: 1.5rem 0 0.5rem;
+}
