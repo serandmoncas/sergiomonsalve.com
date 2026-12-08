@@ -3,8 +3,7 @@ import { Inter, JetBrains_Mono } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
 import { getMessages } from 'next-intl/server'
 import { notFound } from 'next/navigation'
-import { SpeedInsights } from '@vercel/speed-insights/next'
-import { Analytics } from '@vercel/analytics/next'
+import AnaliticaSitio from '@/components/AnaliticaSitio'
 import { routing } from '@/i18n/routing'
 import '../globals.css'
 
@@ -49,8 +48,7 @@ export default async function LocaleLayout({
         <NextIntlClientProvider messages={messages}>
           {children}
         </NextIntlClientProvider>
-        <SpeedInsights />
-        <Analytics />
+        <AnaliticaSitio />
       </body>
     </html>
   )
