@@ -1120,5 +1120,13 @@
       "resultado": "Resultado",
       "porEscribir": "por escribir"
     }
+  },
+  "clientes": {
+    "metaTitle": "Portal del proyecto",
+    "etiqueta": "// portal privado del proyecto",
+    "documentos": "Documentos del proyecto",
+    "borrador": "Vista previa: este portal no está publicado. Solo tú lo ves.",
+    "noDisponible": "Este documento no está disponible en este momento.",
+    "pie": "Enlace privado. Compártelo solo con las personas del proyecto."
   }
 }

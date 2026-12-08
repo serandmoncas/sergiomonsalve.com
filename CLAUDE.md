@@ -55,6 +55,12 @@ Server-side queries use `createAdminClient()` from `src/lib/supabase/server.ts` 
 - La migración `supabase/migrations/008_manual.sql` se aplica a mano en Supabase.
 - Para entrar con enlace mágico, la URL de `/auth/callback` debe estar en las redirect URLs de Supabase (ver abajo).
 
+**Portales de clientes (privados, enlace secreto):** `/[locale]/clientes/[proyecto]?k=<clave>&doc=<slug>`. El contenido vive en el repo privado de cada proyecto (`src/lib/clientes/proyectos.ts` mapea el slug al repo); este sitio solo lo muestra.
+- El repo define `portal/portal.yml` (`titulo`, `cliente`, `publicado`, `clave` ≥ 20 caracteres, `documentos[]`). Sin `publicado: true` y la clave correcta, la página responde 404; un admin (`ADMIN_EMAILS`) lo ve siempre, como borrador si no está publicado.
+- Env var: `CLIENTES_GITHUB_TOKEN` (solo Production; fine-grained, Contents read-only sobre los repos de clientes). Sin token, 404 y un log `[clientes]`.
+- `leerPortal()` en `src/lib/clientes/acceso.ts` es la única forma en que una página lee un portal. El markdown se limpia (sin frontmatter, comentarios `<!-- -->` ni el `# título` inicial) y se muestra sin HTML crudo. Metadata: `noindex`, `no-referrer`. Fuera del sitemap.
+- Regla: **ningún texto de clientes en este repo** (es público; los tests usan fixtures inventados). `portal.yml` se lee sin caché (publicar, despublicar o cambiar la clave rige de inmediato); los documentos, con caché de 5 min. La analítica de Vercel no recibe la consulta (`?k=`) de estas URLs (`AnaliticaSitio`). En dev, la caché vive en `.next/dev/cache/fetch-cache`.
+
 **Email:** Resend sends from `noreply@sergiomonsalve.com` (domain verified 2026-06-02).
 
 **Content (MDX):** File-based via `gray-matter` + `next-mdx-remote/rsc`. Two content types:
