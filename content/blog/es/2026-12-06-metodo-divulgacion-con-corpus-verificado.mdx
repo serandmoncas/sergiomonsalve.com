@@ -5,13 +5,13 @@ description: "Un reel sobre un tritón con 'costillas envenenadas' nos llevó a 
 tags: ["divulgacion", "ia", "metodo", "agentes", "aprender-en-publico"]
 ---
 
-Todo empezó con un reel. JJ y yo vimos uno sobre el gallipato, un tritón que, según el video, tiene *costillas envenenadas* y las saca por la piel. La reacción natural era compartirlo. La que tuvimos fue otra: ¿será cierto?
+Todo empezó con un reel. Un amigo y yo vimos uno sobre el gallipato, un tritón que, según el video, tiene *costillas envenenadas* y las saca por la piel. La reacción natural era compartirlo. La que tuvimos fue otra: ¿será cierto?
 
 Resultó que el reel estaba medio bien. Las costillas sí salen por la piel, pero no tienen veneno: el veneno lo pone la piel, y que la punta salga "untada" es una suposición de 1978 que nadie ha medido. Lo conté en [lo que el reel no te contó del gallipato](/es/blog/2026-12-06-lo-que-el-reel-no-te-conto-del-gallipato).
 
 Ese matiz es el contenido. Y para encontrarlo no bastó con buscar en Google: tuvimos que ordenar lo que se sabe antes de contarlo. De ahí salió un método que queremos repetir con otros temas.
 
-**Cómo lo hice.** Es un método en construcción, propuesto por JJ y por mí. Los agentes de Claude investigaron, verificaron y escribieron borradores; Claude escribió el borrador de este post y yo lo edité. El método completo, con todo lo que produjo, está abierto en [github.com/serandmoncas/gallipato](https://github.com/serandmoncas/gallipato).
+**Cómo lo hice.** Es un método en construcción, propuesto por mí. Los agentes de Claude investigaron, verificaron y escribieron borradores; Claude escribió el borrador de este post y yo lo edité. El método completo, con todo lo que produjo, está abierto en [github.com/serandmoncas/gallipato](https://github.com/serandmoncas/gallipato).
 
 ## La idea en una línea
 
@@ -42,11 +42,11 @@ Nos pusimos seis criterios. Una pieza pasa si es:
 
 El cuarto es el que más me gusta. Con el gallipato, lo honesto fue decir "probablemente, pero nadie lo ha medido". Esa frase, que en otro contexto parecería debilidad, terminó siendo lo más interesante del post.
 
-## Dos personas, sus agentes y un repositorio
+## Varios agentes y un repositorio
 
-La parte nueva para mí es cómo trabajamos. JJ y yo usamos Claude Code, y nuestros agentes trabajan sobre el mismo repositorio en GitHub con reglas escritas: cada uno toma una tarea, trabaja en su propia rama, y **el agente de uno verifica lo que escribió el del otro**. Nosotros decidimos lo que queda en duda y aprobamos los cambios.
+La parte nueva para mí es cómo trabajan los agentes. Uso Claude Code, y los agentes trabajan sobre el mismo repositorio en GitHub con reglas escritas: cada uno toma una tarea, trabaja en su propia rama, y **un agente distinto, que no escribió el texto, verifica lo que escribió el otro**. Yo decido lo que queda en duda y apruebo los cambios. Las reglas están pensadas para que más personas, cada una con sus agentes, puedan sumarse al mismo repositorio.
 
-Un script revisa todo en segundos: que ningún hecho quede sin fuente, que no se cite una fuente que no existe y que ninguna imagen entre sin licencia. Ya nos atrapó dos errores en el primer día: rechazaba una licencia válida (la versión 2.5 de Creative Commons) y un nombre de archivo demasiado largo.
+Un script revisa todo en segundos: que ningún hecho quede sin fuente, que no se cite una fuente que no existe y que ninguna imagen entre sin licencia. Ya atrapó dos errores en el primer día: rechazaba una licencia válida (la versión 2.5 de Creative Commons) y un nombre de archivo demasiado largo.
 
 ## Lo que aprendimos en el primer caso
 
