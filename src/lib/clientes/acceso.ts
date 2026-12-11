@@ -1,7 +1,7 @@
 import 'server-only'
 import { createClient } from '@/lib/supabase/server'
 import { isAdminEmail } from '@/lib/auth/admin'
-import { PROYECTOS } from './proyectos'
+import { resolverPortal } from './proyectos'
 import { leerArchivo } from './source'
 import { parsePortal, decidirAcceso, documentoActivo, limpiarMarkdown, type Portal, type Documento } from './portal'
 
@@ -28,12 +28,12 @@ async function esAdmin(): Promise<boolean> {
  * el portal no parsea, no está publicado o la clave no coincide.
  */
 export async function leerPortal(proyecto: string, k: unknown, doc: unknown): Promise<VistaPortal | null> {
-  // Object.hasOwn: `constructor`, `__proto__`… no son proyectos (y gastarían cuota de la API).
-  if (!Object.hasOwn(PROYECTOS, proyecto)) return null
-  const repo = PROYECTOS[proyecto]
+  const destino = resolverPortal(proyecto)
+  if (!destino) return null
+  const { repo, portalYml } = destino
 
   // Sin caché: publicar, despublicar o cambiar la clave rige de inmediato.
-  const texto = await leerArchivo(repo, 'portal/portal.yml', { sinCache: true })
+  const texto = await leerArchivo(repo, portalYml, { sinCache: true })
   if (texto === null) return null
 
   let portal: Portal
