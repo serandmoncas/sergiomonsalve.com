@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parsePortal, claveValida, decidirAcceso, limpiarMarkdown, documentoActivo } from '../portal'
+import { parsePortal, claveValida, decidirAcceso, limpiarMarkdown, documentoActivo, enlaceInterno } from '../portal'
 
 // Fixtures inventados: ningún contenido real de clientes en este repo.
 const YAML_OK = `
@@ -119,5 +119,16 @@ describe('limpiarMarkdown y el título inicial', () => {
 describe('limpiarMarkdown y un --- que no es frontmatter', () => {
   it('no corta texto si el cierre lleva más cosas en la línea', () => {
     expect(limpiarMarkdown('---\ntexto\n--- no es cierre\nfin')).toContain('fin')
+  })
+})
+
+describe('enlaceInterno', () => {
+  const K = 'clave-de-prueba-larga-123456'
+  it('agrega k a ?doc=', () => expect(enlaceInterno('?doc=prompt', K)).toBe(`?k=${K}&doc=prompt`))
+  it('sin clave (admin) deja el enlace igual', () => expect(enlaceInterno('?doc=prompt', null)).toBe('?doc=prompt'))
+  it('conserva el ancla', () => expect(enlaceInterno('?doc=prompt#ejercicio', K)).toBe(`?k=${K}&doc=prompt#ejercicio`))
+  it('no toca otros enlaces', () => {
+    expect(enlaceInterno('#seccion', K)).toBe('#seccion')
+    expect(enlaceInterno('mailto:a@b.co', K)).toBe('mailto:a@b.co')
   })
 })
