@@ -68,3 +68,16 @@ export function limpiarMarkdown(md: string): string {
 export function documentoActivo(portal: Portal, doc: unknown): Documento {
   return portal.documentos.find(d => d.slug === doc) ?? portal.documentos[0]
 }
+
+/**
+ * Enlace a otra pestaña del portal (`?doc=<slug>`, con o sin `#ancla`) que conserva la clave,
+ * para que el cliente no caiga en 404. Cualquier otro enlace queda igual.
+ */
+export function enlaceInterno(href: string, clave: string | null): string {
+  if (!href.startsWith('?doc=') || !clave) return href
+  const [consulta, ancla] = href.split('#', 2)
+  const q = new URLSearchParams()
+  q.set('k', clave)
+  q.set('doc', new URLSearchParams(consulta.slice(1)).get('doc') ?? '')
+  return `?${q.toString()}${ancla !== undefined ? `#${ancla}` : ''}`
+}

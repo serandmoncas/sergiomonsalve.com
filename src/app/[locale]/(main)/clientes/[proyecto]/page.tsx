@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { leerPortal } from '@/lib/clientes/acceso'
 import { PortalMarkdown } from '@/components/clientes/PortalMarkdown'
+import { enlaceInterno } from '@/lib/clientes/portal'
 
 type Props = {
   params: Promise<{ locale: string; proyecto: string }>
@@ -29,12 +30,7 @@ export default async function PortalClientePage({ params, searchParams }: Props)
   const t = await getTranslations({ locale, namespace: 'clientes' })
   const { portal, modo, activo, markdown } = vista
   const clave = typeof k === 'string' ? k : null
-  const href = (slug: string) => {
-    const q = new URLSearchParams()
-    if (clave) q.set('k', clave)
-    q.set('doc', slug)
-    return `?${q.toString()}`
-  }
+  const href = (slug: string) => enlaceInterno(`?doc=${encodeURIComponent(slug)}`, clave)
 
   return (
     <div className="max-w-4xl mx-auto px-6 py-16 space-y-10">
@@ -62,7 +58,7 @@ export default async function PortalClientePage({ params, searchParams }: Props)
           </a>
         ))}
       </nav>
-      <article>{markdown ? <PortalMarkdown markdown={markdown} /> : <p className="text-text-secondary">{t('noDisponible')}</p>}</article>
+      <article>{markdown ? <PortalMarkdown markdown={markdown} clave={clave} /> : <p className="text-text-secondary">{t('noDisponible')}</p>}</article>
       <footer className="border-t border-border pt-6 font-mono text-xs text-text-muted">{t('pie')}</footer>
     </div>
   )
